@@ -1,11 +1,12 @@
-/target
-/.direnv
-/result
-flamegraph*
-perf.data*
-NOTES*.md
-
-# Coverage and profiling output
+target
+result
 *.profraw
-*.profdata
 lcov*.info
+*.jpg
+*.jpeg
+*.png
+*.ppm
+*.qoi
+*.webp
+*.avif
+*.jxl

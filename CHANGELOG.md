@@ -2,10 +2,138 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- waysip `-F` takes a font file's path (a name with a `/`) as well as a family: that file is
+  the only font loaded, instead of finding every system font (first label 31.7 to 4.9 ms).
+  A path that isn't a file is an error naming it. Without `-F` path, the system's fonts
+  are still found only when the first label is drawn.
+- waysip draws at the compositor's preferred fractional scale (`wp_fractional_scale_v1`,
+  when there): a 1.5 output gets a buffer of its own pixels instead of one at scale 2
+  scaled down. `Overlay::show`'s canvas maker and `Canvas` take the scale as `f64`, and
+  `Event::Redraw` says a canvas was made again.
+- waysip-wayland: `Overlay::present_scene` shows a `Scene` (solid rectangles on single-pixel
+  buffers and small images, each on a subsurface) instead of the canvas. The overlay now
+  needs `wl_subcompositor`, `wp_viewporter` and `wp_single_pixel_buffer_manager_v1`, and
+  shows buffers through a viewport; `Overlay::present` takes `&mut self`.
+- waysip-gui-ui: `sprite::label` and `sprite::handle` draw the size label and a corner
+  handle into images of their own (`Sprite`); `Canvas::bytes`.
+- waysip-core: `paint`, solid rectangles painted in order (each replacing what is under it)
+  as rectangles that don't overlap, and `Rect`.
+
+- `waypicker`, a new binary: `waypicker [-f plain|hex|hexalpha|rgb|rgba|hsl] [X,Y]` prints
+  the color of the pixel at a point, taken from the argument or from stdin
+  (`waysip -p | waypicker -f hex`); it replaces wayshot's removed `--color`.
+
+- Imported waysip (`waysip`, `libwaysip`, `waysip-core`, `waysip-gui-ui`, `waysip-wayland`)
+  with its history into the workspace; its crates keep their own version, license and authors.
+- Every crate ships its own `LICENSE` (BSD-2-Clause for `waycapture-*`, GPL-3.0-or-later for
+  `wayshot`, MIT for `waysip-*`) and sets its license in its own `Cargo.toml`.
+
+### Changed
+
+- waysip has its own repository, split from wayshot's monorepo branch
+  (`experimental/monorepo`, 598cf66).
+- waysip starts faster: canvases start blank instead of painted (the first frame shows the
+  backdrop as a scene), `Event::Redraw` also comes when a surface first shows, and frame
+  callbacks go on a part of the scene the compositor shows. Two 1080p outputs: 17.2 to
+  11.6 ms to the first frame, peak memory 20.9 to 5.4 MB.
+- waysip shows a frame of the selection as solid rectangles on subsurfaces with the label
+  and handles as small images, instead of repainting it on the CPU: a move costs about
+  0.6 ms whatever the selection's size (a near-full selection on a 4K output took 11.5 ms).
+- Every crate is version 0.1.0, wayshot and the waysip crates included (they share the
+  workspace's version).
+
+- The wayshot binary depends on wayshot-app only, which re-exports what it needs
+  (`parse_slurp_geometry`, `LogicalRegion`, `CaptureError`, wayshot-core's encoding and
+  file names); it no longer depends on `image`.
+
+- waycapture-core: `Position` is generic (`Position<f64>` for a pointer between pixels;
+  `i32` stays the default) and `Size` converts from a tuple. waysip-core uses both instead
+  of its own `Position` and `Size`, whose `T` defaulted to `i32` (`Size` now defaults to
+  `u32`).
+- waysip: outputs are `waycapture-core`'s `OutputInfo` (described by `waycapture-wayland`'s
+  `output::info`): `ScreenInfo` and waysip-wayland's `OutputInfo { screen, scale }` are
+  gone; logical and mode sizes are `u32`.
+- One slurp geometry tokenizer for both families: waycapture-core's `split_slurp_geometry`
+  (with `SlurpParts`). wayshot's `-G` still takes whole pixels and no label; waysip's boxes
+  still take floats and ignore a label. waysip-core's `BoxInfoError::InvalidBoxCoordsString`
+  and `InvalidBoxSizeString` are now `BoxInfoError::Syntax`, so a malformed `waysip -b`
+  line reads like `Invalid box: invalid geometry: expected 'x,y', got 'not'`.
+- waycapture-wayland (no features needed): `shm::Layout` and `shm::Pool` make shared memory
+  for `wl_buffer`s, and `connect` / `globals::missing` reach the compositor; waycapture's
+  owned frame pools and waysip-wayland's surface buffers and connection use them. A frame
+  whose byte size doesn't fit wl_shm's `i32` is now `Error::BufferTooSmall` up front.
+- waysip-wayland `testing` runs on waycapture-wayland's headless sway: its own `Sway` is gone
+  (re-exported from `waycapture_wayland::testing`), `testing::start` adds the `grim` check,
+  and `screenshot`, `wait_for_change` and `input` come from the `SwayExt` trait. The shared
+  harness requires sway when `WAYSHOT_LIVE_TESTS=1` or `WAYSIP_LIVE_TESTS=1`
+  (`testing::live_tests_required`).
+- waycapture-core and waycapture-wayland are `BSD-2-Clause AND MIT`, shipping both texts in
+  their `LICENSE`, now that they hold waysip's shared geometry and Wayland code.
+- waysip-wayland: outputs come from smithay-client-toolkit's `OutputState`. An output
+  unplugged while the overlay shows keeps its index and last description. `Overlay::close`
+  no longer destroys the xdg-outputs: they stay bound, with the outputs, until the
+  connection closes.
+- waysip-wayland: a surface's pixels are a smithay-client-toolkit `RawPool` instead of its
+  own memfd and mapping; `memmap2` is no longer a dependency, and `rustix` only of the
+  `testing` feature.
+- waysip-wayland: surfaces, frame callbacks and layer surfaces are smithay-client-toolkit's
+  (`CompositorState`, `LayerShell`); a layer surface's configure is now acked as it arrives
+  rather than when the caller takes it.
+- waysip-wayland: the seat, pointer and cursor shape are smithay-client-toolkit's
+  (`SeatState`, `PointerHandler`, `CursorShapeManager`); the keyboard stays hand-written,
+  reading evdev codes without xkbcommon.
+- Every crate moved into `crates/`.
+- `libwaysip` is renamed `waysip-app` (`use waysip_app::…`).
+- The crate rules moved from `docs/CRATES.md` to `crates/README.md`.
+- `crates/README.md` is the crate spec for every family (`waycapture`, `wayshot`, `waypicker`,
+  `waycast`, `wayfreeze`, `waysip`); `crates/EXCEPTIONS.toml` lists where the code doesn't
+  follow it yet, and the `crates` gate accepts exactly those.
+- waysip's default features are `logger`; `completions` is opt-in.
+
+### Removed
+
+- The `completions` feature (`--completions <SHELL>`) of wayshot and waysip, with
+  `clap_complete` and `clap_complete_nushell`; `--completions` is now an unknown flag (exit 2).
+- CONTRIBUTING.md, CODE_OF_CONDUCT.md and `.envrc` (direnv for a Nix flake that is gone),
+  left from the old repository.
+- The Makefile: build with cargo; the README shows how to install the `.desktop` files that
+  `kwin` builds need.
+- waysip-gui-ui: `Frame`, `Label` and `Canvas::draw_frame`, the CPU-drawn frame of the
+  selection, with `tokens::border_margin` and drawing over a canvas's earlier pixels.
+
+- The frozen backdrop under waysip's overlay: waysip-core's `Image`, waysip-app's
+  `BackgroundProvider` and `WaySip::with_background_provider`, and the backdrop argument
+  of waysip-gui-ui's `Canvas::new` and `atoms::backdrop` (with `atoms::screenshot`).
+
+- `waysip --freeze` and waysip's `freeze` feature, with its crates.io `libwayshot` 0.10 and
+  `image` dependencies: freeze with `wayfreeze -- waysip` instead.
+
+- waysip-wayland: `OutputInfo::logical_name` and `logical_description`, xdg-output's copies
+  of `screen.name` and `screen.description` (deprecated since xdg-output v3); output panels
+  show `screen.name` and `screen.description`.
+- waysip, libwaysip: the `frame-limit` feature, which did nothing (redraws follow the
+  compositor's frame callbacks).
+- waysip, libwaysip, waysip-core: the `benchmark` feature with `--bench`, `WaySip::with_bench`,
+  `Selection::with_bench` / `frame_shown` and `AreaInfo::timestamps_total`; `app::run` no
+  longer takes a diagnostics writer.
+- wayshot: `-g`/`--geometry`, `--geometry-foreground-color`, `--geometry-background-color`,
+  the `selector` feature and libwaysip, `[base] geometry_*_color` and `[geometry]` (a config
+  with them exits 2 naming the key). Select a region with `wayshot -G "$(waysip)"`.
+
+### Fixed
+
+- On a compositor without ext-image-copy-capture (KDE, GNOME), every binary said "bind
+  error: the requested global was not found in the registry": it now names the protocol
+  (`Cannot find required wayland protocol: ext_image_copy_capture_manager_v1`).
+- waysip: a surface configured to a new size while the compositor held its buffer kept
+  the old buffer; the new one is made at once and the old destroyed when released.
 
 ## [0.9.0] - 2026-12-09
 

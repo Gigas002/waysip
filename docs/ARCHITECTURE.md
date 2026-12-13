@@ -1,6 +1,6 @@
 # Architecture
 
-How waysip is structured, and what must hold before any change is committed. These are
+How wayshot is structured, and what must hold before any change is committed. These are
 rules, not suggestions: "must" means a reviewer (or an audit) treats a violation as a
 defect. When a rule doesn't fit, change this document in the same commit and record why in
 [`DECISIONS.md`](DECISIONS.md). The rules come from the rust template; §0 says how they map
@@ -8,16 +8,9 @@ onto this repository.
 
 ## 0. This repository
 
-| Crate | Layer | Owns |
-| ----- | ----- | ---- |
-| `waysip-core` | Domain | Geometry (positions, sizes, boxes), colours and the style, the selection: modes, the drag and its aspect ratio, predefined boxes, editing the corners; parsing boxes; headless |
-| `waysip-wayland` | Platform (Wayland) | The Wayland connection: outputs and their xdg-output geometry, one layer-shell overlay surface per output, shm buffers, the cursor, pointer and keyboard input as plain events |
-| `waysip-gui-ui` | Design system | The look: the backdrop, the selection, its handles and label, predefined boxes, the output panel, drawn with `vello_cpu` and `parley` onto a canvas it is given |
-| `libwaysip` | Frontend (library) | The selection overlay as a library (`WaySip`): the loop over the platform's ports, the selector screen (state, view model, view). wayshot's selector runs it, so it is a library, not a binary |
-| `waysip` | Frontend (binary) | The command line: cli, settings, logger, completions, output formatting, `--freeze` (screenshots through libwayshot) |
-
-What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit at the
-repository root, not in `crates/` (§2).
+The crates, their layers, what each owns and may depend on, and the plan that gets the code
+there: [crates/README.md](../crates/README.md), a rule checked by the `crates` gate. Where
+the code doesn't follow it yet: [crates/EXCEPTIONS.toml](../crates/EXCEPTIONS.toml).
 
 ---
 
@@ -49,7 +42,7 @@ project is built in layers, each a crate (or several), and dependencies point do
 
 Which crate may depend on which, and which may use the libraries that decide a terminal, a
 toolkit, a command line or a file format, is a rule table in
-[`docs/CRATES.md`](CRATES.md), checked by a gate (§11, §14). Don't reach across
+[`crates/README.md`](../crates/README.md), checked by a gate (§11, §14). Don't reach across
 layers: a UI module doesn't read environment variables, a library doesn't parse flags.
 
 ### 1.2 Slim `main`
@@ -142,8 +135,7 @@ crates/
 ```
 
 Names are the project's: an existing `lib<name>` or `<name>-cli` keeps its name, as long as
-the layers stay apart. **This repository** keeps its crates at the root, not in `crates/`:
-§0 lists them. Shared dependency versions live in `[workspace.dependencies]`, the
+the layers stay apart. **This repository**'s crates: §0. Shared dependency versions live in `[workspace.dependencies]`, the
 workspace's own crates included; crates use `name.workspace = true`. Every crate has
 `[lints] workspace = true`.
 
@@ -504,7 +496,7 @@ run the same commands in CI.
 | ---- | ------- |
 | Formatting | `cargo fmt --all -- --check` |
 | Spelling | `typos` |
-| Crate rules ([docs/CRATES.md](CRATES.md)) | `python3 scripts/check_crates.py` |
+| Crate rules ([crates/README.md](../crates/README.md)) | `python3 scripts/check_crates.py` |
 | Licenses, advisories, sources | `cargo deny check` |
 | Clippy ×3 levels | `cargo clippy --workspace --all-targets <level> -- -D warnings` |
 | Tests ×3 levels | `cargo test --workspace <level>` |
@@ -560,7 +552,7 @@ Docs are part of the change that makes them true:
 | **Platform** (GUI) | A display protocol: connection, surfaces, buffers, input as events | the protocol's crates (`wayland-client`, `smithay-client-toolkit`) only |
 | **Frontend** | CLI, config, settings, logging, wiring; for a UI the loop, screens, widgets | the use cases, its design system, `clap`, `toml`, `dirs`, `tracing-subscriber` |
 
-[`docs/CRATES.md`](CRATES.md) is the rule: the
+[`crates/README.md`](../crates/README.md) is the rule: the
 graph, a table of what each crate may depend on (workspace crates, those its tests add, and the **restricted
 libraries**: those that decide a terminal, a toolkit, a command line or a file format), and
 who owns what. `scripts/check_crates.py` fails the gates on any manifest that breaks it, or
@@ -582,7 +574,7 @@ Forbidden crossings:
 ## 15. Checklist for every change
 
 - [ ] Modules are folders with `mod.rs` + `tests.rs`; `main.rs` stays slim.
-- [ ] Code sits in its layer (§1.1); `docs/CRATES.md` allows every dependency.
+- [ ] Code sits in its layer (§1.1); `crates/README.md` allows every dependency.
 - [ ] UI: screens are state + view model + view, widgets are props + render, built from
       the design system; no IO or clock in them (§4.1).
 - [ ] Only `Settings` passes below the resolver; config structs deny unknown fields.

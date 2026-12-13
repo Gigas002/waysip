@@ -22,7 +22,7 @@ jobs:
         run: cargo fmt --all -- --check
 
   crates:
-    # The crate rules of docs/CRATES.md (scripts/check_crates.py).
+    # The crate rules of crates/README.md (scripts/check_crates.py).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -50,7 +50,7 @@ jobs:
           components: clippy
 
       - name: Install build dependencies
-        run: pacman -Syu --noconfirm base-devel wayland fontconfig
+        run: pacman -Syu --noconfirm base-devel egl-wayland egl-gbm mesa wayland cairo pango fontconfig libjxl libpipewire clang
 
       - name: Build cache
         uses: Swatinem/rust-cache@v2
