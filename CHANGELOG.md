@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
+### Fixed
+
+- Every crate takes `repository` (which named the old upstream repository) and `homepage` from the workspace, and the binary's crate its description; the unused `authors` and `keywords` left the workspace, so Cargo no longer warns about unused `workspace.package` fields.
+
+## [0.1.0] - 2026-12-13
+
 ### Added
 
 - waysip `-F` takes a font file's path (a name with a `/`) as well as a family: that file is

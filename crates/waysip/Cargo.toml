@@ -1,6 +1,6 @@
 [package]
 name = "waysip"
-description = "Wayland native (zwlr_layer_shell) area selection client, like slurp"
+description.workspace = true
 version.workspace = true
 authors = [
 	"Decodertalkers <aakari@tutanota.com>",
@@ -8,10 +8,10 @@ authors = [
 ]
 edition.workspace = true
 license = "MIT"
-repository = "https://github.com/waycrate/waysip"
+repository.workspace = true
+homepage.workspace = true
 keywords = ["wayland", "wlroots", "slurp"]
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [features]
 default = ["logger"]

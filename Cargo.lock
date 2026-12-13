@@ -1245,7 +1245,7 @@ dependencies = [
 
 [[package]]
 name = "waysip"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "tempfile",
@@ -1258,7 +1258,7 @@ dependencies = [
 
 [[package]]
 name = "waysip-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "thiserror",
  "waysip-core",
@@ -1268,7 +1268,7 @@ dependencies = [
 
 [[package]]
 name = "waysip-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "thiserror",
  "waycapture-core",
@@ -1276,7 +1276,7 @@ dependencies = [
 
 [[package]]
 name = "waysip-gui-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "parley",
  "thiserror",
@@ -1286,7 +1286,7 @@ dependencies = [
 
 [[package]]
 name = "waysip-wayland"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustix",
  "smithay-client-toolkit",
