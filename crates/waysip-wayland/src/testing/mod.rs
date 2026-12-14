@@ -3,7 +3,7 @@
 //! virtual pointer and keyboard to select with.
 //!
 //! Without `sway` or `grim` the tests are skipped, unless live tests are required
-//! (`WAYSIP_LIVE_TESTS=1`, as in CI), where that is a failure.
+//! (`WAYCAPTURE_LIVE_TESTS=1`, as in CI), where that is a failure.
 
 use std::io::Write as _;
 use std::os::fd::AsFd;
