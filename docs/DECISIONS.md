@@ -476,3 +476,17 @@ CHANGELOG keeps waysip's releases (0.9.0 and older) below the split's Unreleased
 **Decision** (mine): `scripts/check_crates.py` checks the use of crates the rules table
 names but another repository holds (the waycapture crates) like a member's, so the
 dependency rules still hold across repositories.
+
+## 2026-12-14 Review fixes: a config file for the font, major-only versions, changelog
+
+**Decisions** (the user's, from their review and a QA): waysip reads
+`$XDG_CONFIG_HOME/waysip/config.toml` (`$HOME/.config` without it) for `font` and
+`font_size`; flags win over it, a missing file is fine, an unknown key is an error naming
+it (exit 2). There is no `--config` or `--no-config` (the user chose against them), unlike
+ARCHITECTURE.md §3.3. Dependencies name only their major version; the changelog keeps only
+waysip's own releases from 0.1.0; waycapture 0.2's names are followed.
+**Decision** (mine): the path is read from `XDG_CONFIG_HOME` and `HOME` through a lookup
+the tests fake, not through `dirs` (one less dependency; same locations on Linux).
+`serde` and `toml` come in for the file, as in wayshot. **Why**: the user's review.
+**Supersedes**: 2026-12-13's "waysip has no config file, `-F` is the key".
+

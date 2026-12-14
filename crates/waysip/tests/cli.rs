@@ -9,7 +9,17 @@ use waysip_wayland::testing;
 
 /// Runs waysip with `args` and `stdin`.
 fn waysip(args: &[&str], stdin: &[u8]) -> Output {
+    waysip_configured(args, stdin, None)
+}
+
+/// As [`waysip`], with `config` in `~/.config/waysip/config.toml`.
+fn waysip_configured(args: &[&str], stdin: &[u8], config: Option<&str>) -> Output {
     let (_home, home) = testing::temp_home();
+    if let Some(config) = config {
+        let dir = home.join(".config").join("waysip");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("config.toml"), config).unwrap();
+    }
     let runtime = home.join("runtime");
     std::fs::create_dir(&runtime).unwrap();
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_waysip"));
@@ -151,4 +161,31 @@ fn completions_are_an_unknown_flag() {
     let out = waysip(&["--completions", "fish"], b"");
     assert_eq!(out.status.code(), Some(2));
     assert!(text(&out.stderr).contains("unexpected argument '--completions'"));
+}
+
+#[test]
+fn a_config_with_an_unknown_key_exits_2_naming_it() {
+    let out = waysip_configured(&[], b"", Some("fnot = \"Sans\"\n"));
+    assert_eq!(out.status.code(), Some(2));
+    let err = text(&out.stderr);
+    assert!(err.starts_with("Invalid config file "), "{err}");
+    assert!(err.contains("fnot"), "{err}");
+}
+
+#[test]
+fn the_config_s_font_is_used_and_flags_override_it() {
+    let bad_size = Some("font = \"Sans\"\nfont_size = 0\n");
+    let out = waysip_configured(&[], b"", bad_size);
+    assert_eq!(out.status.code(), Some(2));
+    assert_eq!(
+        text(&out.stderr),
+        "Invalid font_size 0 in the config file, use a positive integer\n"
+    );
+    // `-S` wins over the file: past the settings, it only lacks a compositor.
+    let out = waysip_configured(&["-S", "12"], b"", bad_size);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    let missing_font = Some("font = \"/no/such/font.ttf\"\n");
+    let out = waysip_configured(&[], b"", missing_font);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(text(&out.stderr).starts_with("No font file at /no/such/font.ttf"));
 }

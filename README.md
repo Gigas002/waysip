@@ -5,6 +5,12 @@ Area selector for Wayland compositors, like slurp.
 It builds on [waycapture](https://github.com/gigas002/waycapture), a git dependency
 on its `master` branch.
 
+## Configuration
+
+waysip reads `$XDG_CONFIG_HOME/waysip/config.toml` (falling back to
+`~/.config/waysip/config.toml`) when it exists: the dimensions' `font` and `font_size`,
+under `-F` and `-S`. See [`examples/config.toml`](examples/config.toml).
+
 ## Crates
 
 - [`waysip-core`](crates/waysip-core/README.md)

@@ -3,7 +3,7 @@ use clap::Parser;
 
 fn resolve_args(args: &[&str]) -> Result<Settings, UsageError> {
     let cli = Cli::try_parse_from(std::iter::once("waysip").chain(args.iter().copied())).unwrap();
-    resolve(&cli)
+    resolve(&cli, &FileConfig::default())
 }
 
 fn selection(args: &[&str]) -> Selection {

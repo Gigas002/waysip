@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- waysip reads `font` and `font_size` from `$XDG_CONFIG_HOME/waysip/config.toml`
+  (`~/.config/waysip/config.toml`); `-F` and `-S` win over it. An unknown key or a bad value
+  exits 2 naming it.
+
 ### Changed
 
 - Dependency requirements name only the major version (`clap = "4"`, not `"4.6"`).
