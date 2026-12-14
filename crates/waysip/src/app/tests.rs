@@ -6,7 +6,7 @@ use crate::cli::Cli;
 
 fn settings(args: &[&str]) -> Settings {
     let cli = Cli::try_parse_from(std::iter::once("waysip").chain(args.iter().copied())).unwrap();
-    crate::settings::resolve(&cli).unwrap()
+    crate::settings::resolve(&cli, &crate::config::FileConfig::default()).unwrap()
 }
 
 /// Returns `result` and keeps what it was asked.

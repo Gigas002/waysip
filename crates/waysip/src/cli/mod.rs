@@ -46,11 +46,11 @@ pub struct Cli {
 
     // ─── Typography & border ─────────────────────────────────────────────────
     /// Set the font for the dimensions: a family name, or the path of a font file (a
-    /// name with a `/`), which is then the only font loaded.
+    /// name with a `/`), which is then the only font loaded. Over the config's `font`.
     #[arg(short = 'F', value_name = "family|path")]
     pub font_name: Option<String>,
 
-    /// Set font size.
+    /// Set font size. Over the config's `font_size`.
     #[arg(short = 'S', value_name = "integer")]
     pub font_size: Option<i32>,
 

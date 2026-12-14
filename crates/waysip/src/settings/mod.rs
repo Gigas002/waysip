@@ -5,6 +5,7 @@ use thiserror::Error;
 use waysip_app::{Color, SelectionType, Style};
 
 use crate::cli::Cli;
+use crate::config::FileConfig;
 use crate::format;
 
 #[cfg(test)]
@@ -78,6 +79,9 @@ pub(crate) enum UsageError {
     /// `-S` that isn't a positive font size within a valid range.
     #[error("Invalid font size, use -S <n> with a positive integer")]
     FontSize,
+    /// The config's `font_size` isn't a positive font size within a valid range.
+    #[error("Invalid font_size {0} in the config file, use a positive integer")]
+    ConfigFontSize(i32),
     /// `-F` naming a font file (a path) that isn't there.
     #[error("No font file at {0}, use -F <family> or -F <path to a font file>")]
     FontFile(String),
@@ -117,13 +121,13 @@ pub(crate) fn parse_aspect_ratio(value: &str) -> Result<(f64, f64), UsageError> 
     Ok((width, height))
 }
 
-/// The settings `cli` asks for, over the defaults.
+/// The settings `cli` asks for, over `config`'s, over the defaults.
 ///
 /// # Errors
 ///
 /// The first flag whose value can't be used, in the order waysip has always checked them:
 /// the colours (`-b`, `-c`, `-s`, `-B`), `-w`, `-a`.
-pub(crate) fn resolve(cli: &Cli) -> Result<Settings, UsageError> {
+pub(crate) fn resolve(cli: &Cli, config: &FileConfig) -> Result<Settings, UsageError> {
     #[cfg(feature = "logger")]
     let log_level = cli.log_level.unwrap_or(tracing::Level::INFO);
 
@@ -144,13 +148,18 @@ pub(crate) fn resolve(cli: &Cli) -> Result<Settings, UsageError> {
         }
         style.border_weight = parsed;
     }
-    if let Some(size) = cli.font_size {
+    let font_size = match (cli.font_size, config.font_size) {
+        (Some(size), _) => Some((size, UsageError::FontSize)),
+        (None, Some(size)) => Some((size, UsageError::ConfigFontSize(size))),
+        (None, None) => None,
+    };
+    if let Some((size, invalid)) = font_size {
         if size <= 0 || size.checked_mul(1024).is_none() {
-            return Err(UsageError::FontSize);
+            return Err(invalid);
         }
         style.font_size = size;
     }
-    if let Some(name) = &cli.font_name {
+    if let Some(name) = cli.font_name.as_ref().or(config.font.as_ref()) {
         if name.contains('/') && !std::path::Path::new(name).is_file() {
             return Err(UsageError::FontFile(name.clone()));
         }

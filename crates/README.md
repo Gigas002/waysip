@@ -98,7 +98,7 @@ workspace) and shipped as `LICENSE` in its folder, so it can move to its own rep
 | `waysip-gui-ui` | `waysip-core` |  | `parley`, `vello_cpu` |
 | `waysip-wayland` | `waysip-core`, `waycapture-wayland` | `waysip-wayland`, `waycapture-wayland` | `smithay-client-toolkit`, `wayland-client`, `wayland-protocols`, `wayland-protocols-misc`, `wayland-protocols-wlr` |
 | `waysip-app` | `waysip-core`, `waysip-gui-ui`, `waysip-wayland` | `waysip-wayland` |  |
-| `waysip` | `waysip-app` | `waysip-wayland` | `clap`, `tracing-subscriber` |
+| `waysip` | `waysip-app` | `waysip-wayland` | `clap`, `toml`, `tracing-subscriber` |
 <!-- crates:end -->
 
 - **Depends on**: the workspace crates a crate may use. **Tests also use**: what its

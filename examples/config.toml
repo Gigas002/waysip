@@ -1,0 +1,8 @@
+# waysip's config: $XDG_CONFIG_HOME/waysip/config.toml (default ~/.config/waysip/config.toml).
+# Every key is optional; the command line's flags win over it. These are the defaults.
+
+# The dimensions' font, as -F: a family name, or the path of a font file (with a `/`),
+# which is then the only font loaded.
+font = "Sans"
+# Its size, as -S: a positive integer.
+font_size = 12

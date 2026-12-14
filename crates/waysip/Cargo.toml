@@ -21,7 +21,9 @@ logger = ["dep:tracing", "dep:tracing-subscriber"]
 
 [dependencies]
 clap.workspace = true
+serde.workspace = true
 thiserror.workspace = true
+toml.workspace = true
 waysip-app.workspace = true
 tracing = { version = "0.1", default-features = false, features = ["std"], optional = true }
 tracing-subscriber = { workspace = true, optional = true }

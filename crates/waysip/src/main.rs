@@ -6,6 +6,7 @@
 mod app;
 mod boxes;
 mod cli;
+mod config;
 mod format;
 #[cfg(feature = "logger")]
 mod logger;
@@ -18,7 +19,16 @@ use clap::Parser;
 
 fn main() -> ExitCode {
     let cli = cli::Cli::parse();
-    let settings = match settings::resolve(&cli) {
+    let config = match config::default_path(|name| std::env::var_os(name)).map(|p| config::load(&p))
+    {
+        Some(Err(e)) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+        Some(Ok(config)) => config,
+        None => config::FileConfig::default(),
+    };
+    let settings = match settings::resolve(&cli, &config) {
         Ok(settings) => settings,
         Err(e) => {
             eprintln!("{e}");
