@@ -16,8 +16,8 @@ under `-F` and `-S`. See [`examples/config.toml`](examples/config.toml).
 - [`waysip-core`](crates/waysip-core/README.md)
 - [`waysip-gui-ui`](crates/waysip-gui-ui/README.md)
 - [`waysip-wayland`](crates/waysip-wayland/README.md)
-- `waysip-app`
-- `waysip`
+- [`waysip-app`](crates/waysip-app/README.md)
+- [`waysip`](crates/waysip/README.md)
 
 What each owns and may depend on: [crates/README.md](crates/README.md).
 

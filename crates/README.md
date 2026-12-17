@@ -35,11 +35,10 @@ A family has a crate for a layer only when it has code for that layer.
 5. Ports, the traits platform crates implement, live in the family's `-core`.
 6. Wayland: standard protocols (`wayland`, `wp`, `xdg`, `ext`) only, with no wlr
    fallback. A wlr protocol is used only where no standard one exists: layer-shell
-   (`wayfreeze-wayland`, `waysip-wayland`); in tests only, wlr virtual-pointer and
-   virtual-keyboard-v1 from `wayland-protocols-misc` (`waysip-wayland`'s `testing`).
+   (`waysip-wayland`); in tests only, wlr virtual-pointer and virtual-keyboard-v1 from
+   `wayland-protocols-misc` (`waysip-wayland`'s `testing`).
 7. A compositor's own API is used only where it offers no standard one, behind a feature
-   named after it: KDE's `kwin` (`waycapture-kwin`, and `zkde_screencast` in
-   `waycast-wayland`).
+   named after it (as `waycapture-kwin`'s `kwin`).
 
 ## The graph
 
@@ -75,15 +74,11 @@ name them, and the `crates` gate checks their use like a workspace crate's.
 ## Licenses
 
 Each crate has its own license, set in its `Cargo.toml` (never inherited from the
-workspace) and shipped as `LICENSE` in its folder, so it can move to its own repository.
+workspace) and shipped as `LICENSE` in its folder.
 
-- A crate takes the license of the code it came from: libwayshot's BSD-2-Clause, wayshot's
-  GPL-3.0-or-later, waysip's MIT.
-- Code under different permissive licenses in one crate: all of them, as an SPDX `AND`
-  expression (`BSD-2-Clause AND MIT`), with every text shipped.
+- Every crate is MIT, waysip's license; new code takes it too.
 - Copyleft wins: a crate containing GPL code, or depending on a GPL library, is
   GPL-3.0-or-later.
-- New code takes its family's license.
 
 | Crate | License | From |
 | ----- | ------- | ---- |
