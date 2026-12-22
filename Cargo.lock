@@ -1143,7 +1143,7 @@ dependencies = [
 [[package]]
 name = "waycapture-core"
 version = "0.2.0"
-source = "git+https://github.com/gigas002/waycapture?branch=master#b59ba91096bcc049f5a29074c0430916e021a502"
+source = "git+https://github.com/gigas002/waycapture?branch=master#15a55703471e3aae38045b99c1860f281584561d"
 dependencies = [
  "thiserror",
 ]
@@ -1151,7 +1151,7 @@ dependencies = [
 [[package]]
 name = "waycapture-wayland"
 version = "0.2.0"
-source = "git+https://github.com/gigas002/waycapture?branch=master#b59ba91096bcc049f5a29074c0430916e021a502"
+source = "git+https://github.com/gigas002/waycapture?branch=master#15a55703471e3aae38045b99c1860f281584561d"
 dependencies = [
  "smithay-client-toolkit",
  "tempfile",
